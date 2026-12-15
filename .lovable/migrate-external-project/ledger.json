@@ -1,0 +1,79 @@
+[
+  {
+    "capability": "code",
+    "source": "src",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "Original browser views, presets/script download and measurement import/export verified; native Windows actions remain separately pending"
+  },
+  {
+    "capability": "schema",
+    "source": "inspection",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "No database detected"
+  },
+  {
+    "capability": "records",
+    "source": "inspection",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "Local desktop data only"
+  },
+  {
+    "capability": "auth identities",
+    "source": "inspection",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "No accounts detected"
+  },
+  {
+    "capability": "authorization",
+    "source": "Electron IPC",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "Trusted window/origin checks and loopback cross-site rejection implemented; privileged IPC execution requires Windows/Electron verification"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "brand assets",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "Logo rendered in browser; native offline logo and icons bundled for Windows validation"
+  },
+  {
+    "capability": "external providers",
+    "source": "Ollama / winget / links",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Verify on Windows and local Ollama"
+  },
+  {
+    "capability": "public endpoints / callbacks / webhooks / schedules",
+    "source": "inspection",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "No public integrations detected"
+  },
+  {
+    "capability": "secrets",
+    "source": "inspection",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "No credentials detected"
+  },
+  {
+    "capability": "cutover",
+    "source": "desktop packaging",
+    "outcome": "improve",
+    "status": "pending",
+    "next_action": "Windows launch and signing require Windows"
+  },
+  {
+    "capability": "verification",
+    "source": "Windows tweaks",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "25 rule/routing tests and 2 native loopback tests passed; browser flows/mobile passed; native Windows and anti-cheat matrix pending"
+  }
+]
