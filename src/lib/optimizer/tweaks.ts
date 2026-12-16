@@ -1,8 +1,12 @@
 import { EXTRA_TWEAKS } from "./tweaks-extra";
 import { MORE_PRESETS, MORE_TWEAKS } from "./tweaks-more";
 import { POLISH_TWEAKS } from "./tweaks-polish";
+import { VENDOR_TWEAKS } from "./tweaks-vendor";
 
 export type RiskLevel = "safe" | "moderate" | "advanced";
+
+/** GPU family a tweak is written for — the UI hides it when another vendor is detected. */
+export type GpuVendor = "nvidia" | "amd" | "intel";
 
 export type CategoryId =
   | "performance"
@@ -28,6 +32,8 @@ export interface Tweak {
   risk: RiskLevel;
   admin: boolean;
   reboot: boolean;
+  /** Set when the tweak only makes sense on one GPU vendor. */
+  vendor?: GpuVendor;
   tags: string[];
   /** PowerShell lines executed by the generated script. */
   ps1: string[];
@@ -1837,7 +1843,13 @@ const BASE_TWEAKS: Tweak[] = [
   },
 ];
 
-export const TWEAKS: Tweak[] = [...BASE_TWEAKS, ...EXTRA_TWEAKS, ...MORE_TWEAKS, ...POLISH_TWEAKS];
+export const TWEAKS: Tweak[] = [
+  ...BASE_TWEAKS,
+  ...EXTRA_TWEAKS,
+  ...MORE_TWEAKS,
+  ...POLISH_TWEAKS,
+  ...VENDOR_TWEAKS,
+];
 
 // ---------------------------------------------------------------------
 // PRESETS

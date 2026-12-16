@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Copy,
+  Cpu,
   Download,
   Filter,
   Flame,
@@ -35,6 +36,8 @@ import { cn } from "@/lib/utils";
 import { buildRevertScript, buildTweakScript, canRevert, copyText } from "@/lib/optimizer/script";
 import { antiCheatWarning } from "@/lib/optimizer/tweak-state";
 import { needsAdmin } from "@/lib/optimizer/tweak-admin";
+import { tweakFits, VENDOR_LABEL } from "@/lib/optimizer/tweak-match";
+import { useHardware } from "@/hooks/use-hardware";
 import { getDesktop } from "@/lib/desktop";
 import {
   CATEGORIES,
@@ -46,6 +49,9 @@ import {
 } from "@/lib/optimizer/tweaks";
 import type { JournalEntry } from "@/hooks/use-journal";
 import { CodeBlock, Panel, RiskBadge } from "./bits";
+import { BatteryModePanel } from "./battery-mode";
+import { GameProfilesPanel } from "./game-profiles";
+import { SmartPicksPanel } from "./smart-picks";
 
 interface Props {
   selected: Set<string>;
@@ -195,6 +201,14 @@ function TweakCard({
                   Reboot
                 </Badge>
               )}
+              {tweak.vendor && (
+                <Badge
+                  variant="outline"
+                  className="border-primary/30 bg-primary/10 font-normal text-primary"
+                >
+                  {VENDOR_LABEL[tweak.vendor]} only
+                </Badge>
+              )}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {tweak.description}
@@ -336,13 +350,16 @@ export function TweaksView({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [risk, setRisk] = useState<"all" | "safe" | "moderate" | "advanced">("all");
+  const [hwOnly, setHwOnly] = useState(false);
   const desktop = !!getDesktop();
+  const hardware = useHardware();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TWEAKS.filter((t) => {
       if (category !== "all" && t.category !== category) return false;
       if (risk !== "all" && t.risk !== risk) return false;
+      if (hwOnly && !tweakFits(t, hardware)) return false;
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
@@ -351,7 +368,7 @@ export function TweaksView({
         getCategory(t.category).label.toLowerCase().includes(q)
       );
     });
-  }, [query, category, risk]);
+  }, [query, category, risk, hwOnly, hardware]);
 
   const filteredIds = filtered.map((t) => t.id);
   const allFilteredSelected = filteredIds.length > 0 && filteredIds.every((id) => selected.has(id));
@@ -486,6 +503,16 @@ export function TweaksView({
         </div>
       </Panel>
 
+      {/* ===== Smart picks / game profiles / battery mode ===== */}
+      <SmartPicksPanel
+        hardware={hardware}
+        selected={selected}
+        appliedIds={appliedIds}
+        onSetSelected={onSetSelected}
+      />
+      <GameProfilesPanel selected={selected} onSetSelected={onSetSelected} />
+      <BatteryModePanel />
+
       {/* ===== Filters ===== */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -523,6 +550,12 @@ export function TweaksView({
                 onClick={() => setRisk("advanced")}
                 label="Advanced"
                 dot="bg-destructive"
+              />
+              <FilterChip
+                active={hwOnly}
+                onClick={() => setHwOnly((v) => !v)}
+                label="Fits my PC"
+                icon={<Cpu className="h-3 w-3" />}
               />
             </div>
           </div>

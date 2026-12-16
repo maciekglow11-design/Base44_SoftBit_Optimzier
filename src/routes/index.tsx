@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Desktop PC optimizer by SoftBit: live system telemetry, adaptive AI autopilot, 180 Windows tweaks, process/startup/service control, frame generation tools and a self-learning performance engine.",
+          "Desktop PC optimizer by SoftBit: live system telemetry, adaptive AI autopilot, 184 Windows tweaks, process/startup/service control, frame generation tools and a self-learning performance engine.",
       },
       { property: "og:title", content: "SoftBit Optimizer — Closed Beta" },
       {

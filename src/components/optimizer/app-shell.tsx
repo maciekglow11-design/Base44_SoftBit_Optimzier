@@ -72,7 +72,7 @@ const NAV: { id: ViewId; label: string; icon: React.ReactNode; hint: string }[] 
     id: "tweaks",
     label: "Tweaks",
     icon: <SlidersHorizontal className="h-4 w-4" />,
-    hint: "180 optimizations",
+    hint: "184 optimizations",
   },
   {
     id: "scripts",
