@@ -25,6 +25,7 @@ import { formatBytes, formatUptime, useSystemInfo } from "@/lib/optimizer/system
 import { useDesktopStats, type StatSample } from "@/lib/optimizer/desktop-hooks";
 import { formatUptimeSec } from "@/lib/desktop";
 import { Panel, EmptyState } from "./bits";
+import { BaselinePanel } from "./baseline-panel";
 
 // ---------------------------------------------------------------------
 // Health score heuristic
@@ -568,6 +569,9 @@ export function Dashboard({ onNavigate }: { onNavigate: (view: string) => void }
 
       {/* Real OS telemetry (desktop app only) */}
       {desktop.stats && <DesktopTelemetry stats={desktop.stats} history={desktop.history} />}
+
+      {/* Before / after comparison */}
+      <BaselinePanel stats={desktop.stats} info={info} />
 
       {/* Spec grid */}
       <Panel

@@ -37,6 +37,8 @@ import { buildRevertScript, buildTweakScript, canRevert, copyText } from "@/lib/
 import { antiCheatWarning } from "@/lib/optimizer/tweak-state";
 import { needsAdmin } from "@/lib/optimizer/tweak-admin";
 import { tweakFits, VENDOR_LABEL } from "@/lib/optimizer/tweak-match";
+import { fitWarning } from "@/lib/optimizer/tweak-fit";
+import { findConflicts } from "@/lib/optimizer/conflicts";
 import { useHardware } from "@/hooks/use-hardware";
 import { getDesktop } from "@/lib/desktop";
 import {
@@ -50,6 +52,7 @@ import {
 import type { JournalEntry } from "@/hooks/use-journal";
 import { CodeBlock, Panel, RiskBadge } from "./bits";
 import { BatteryModePanel } from "./battery-mode";
+import { ConflictsPanel } from "./conflicts-panel";
 import { GameProfilesPanel } from "./game-profiles";
 import { SmartPicksPanel } from "./smart-picks";
 
@@ -90,12 +93,14 @@ function TweakCard({
   tweak,
   checked,
   applied,
+  fitNote,
   onToggle,
   addJournal,
 }: {
   tweak: Tweak;
   checked: boolean;
   applied: boolean;
+  fitNote: string | null;
   onToggle: () => void;
   addJournal: Props["addJournal"];
 }) {
@@ -209,10 +214,20 @@ function TweakCard({
                   {VENDOR_LABEL[tweak.vendor]} only
                 </Badge>
               )}
+              {fitNote && (
+                <Badge
+                  variant="outline"
+                  className="border-warning/30 bg-warning/10 font-normal text-warning"
+                  title={fitNote}
+                >
+                  Not ideal here
+                </Badge>
+              )}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {tweak.description}
             </p>
+            {fitNote && <p className="mt-2 text-xs font-medium text-warning">{fitNote}</p>}
             {antiCheatWarning(tweak.id) && (
               <p className="mt-2 text-xs font-medium text-warning">{antiCheatWarning(tweak.id)}</p>
             )}
@@ -359,7 +374,7 @@ export function TweaksView({
     return TWEAKS.filter((t) => {
       if (category !== "all" && t.category !== category) return false;
       if (risk !== "all" && t.risk !== risk) return false;
-      if (hwOnly && !tweakFits(t, hardware)) return false;
+      if (hwOnly && (!tweakFits(t, hardware) || fitWarning(t, hardware))) return false;
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
@@ -394,6 +409,10 @@ export function TweaksView({
     }
     return { safe, admin, reboot };
   }, [selected]);
+
+  // Tweaks in the current selection that fight each other or repeat the same write.
+  const conflicts = useMemo(() => findConflicts(selected), [selected]);
+  const hardConflicts = conflicts.filter((c) => c.kind === "exclusive").length;
 
   return (
     <div className="grid gap-5 pb-24">
@@ -607,6 +626,9 @@ export function TweaksView({
         </p>
       </div>
 
+      {/* ===== Conflicts in the current selection ===== */}
+      <ConflictsPanel conflicts={conflicts} selected={selected} onSetSelected={onSetSelected} />
+
       {/* ===== Tweak list ===== */}
       <div className="space-y-2.5">
         {filtered.length === 0 && (
@@ -620,6 +642,7 @@ export function TweaksView({
             tweak={t}
             checked={selected.has(t.id)}
             applied={appliedIds.has(t.id)}
+            fitNote={fitWarning(t, hardware)}
             onToggle={() => onToggle(t.id)}
             addJournal={addJournal}
           />
@@ -648,6 +671,12 @@ export function TweaksView({
                 <div className="text-[11px] text-muted-foreground">
                   {selBreakdown.safe} safe · {selBreakdown.admin} need admin
                   {selBreakdown.reboot > 0 && ` · ${selBreakdown.reboot} need reboot`}
+                  {hardConflicts > 0 && (
+                    <span className="text-destructive">
+                      {" "}
+                      · {hardConflicts} conflict{hardConflicts === 1 ? "" : "s"}
+                    </span>
+                  )}
                 </div>
               )}
             </div>

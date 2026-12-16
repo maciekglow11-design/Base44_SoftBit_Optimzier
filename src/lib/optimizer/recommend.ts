@@ -1,10 +1,12 @@
 import { TWEAKS, type CategoryId, type Tweak } from "./tweaks";
 import { tweakFits, type HardwareProfile } from "./tweak-match";
+import { fitWarning } from "./tweak-fit";
 
 // =====================================================================
 // Smart picks — a short, hardware-aware shortlist.
 // Rules kept deliberately boring: nothing advanced, nothing that needs a
-// reboot, nothing already applied, nothing written for another GPU.
+// reboot, nothing already applied, nothing written for another GPU, and
+// nothing the detected machine is too small for.
 // =====================================================================
 
 const ORDER: CategoryId[] = [
@@ -18,9 +20,15 @@ const ORDER: CategoryId[] = [
   "debloat",
 ];
 
+const LOW_RAM_GB = 8;
+
 function rank(tweak: Tweak, hw: HardwareProfile): number {
   let score = ORDER.indexOf(tweak.category) * 10;
   if (hw.laptop && tweak.category === "power") score -= 15;
+  // On a small machine, anything that frees memory is worth more than polish.
+  if (hw.ramGB != null && hw.ramGB <= LOW_RAM_GB && tweak.tags.includes("ram")) score -= 20;
+  // Scheduling and input-path tweaks pay off on wide CPUs and do nothing on two cores.
+  if (hw.cores >= 8 && tweak.category === "gaming") score -= 5;
   if (tweak.risk === "moderate") score += 5;
   return score;
 }
@@ -38,7 +46,9 @@ export function recommendTweaks(
         !applied.has(t.id) &&
         // a card-specific tweak is only a recommendation once that card is detected
         (!t.vendor || hw.vendor === t.vendor) &&
-        tweakFits(t, hw),
+        tweakFits(t, hw) &&
+        // never suggest something the detected RAM or OS rules out
+        fitWarning(t, hw) === null,
     )
       .map((t) => ({ t, s: rank(t, hw) }))
       // written for the detected card first, then by category, then stable by id
@@ -55,5 +65,8 @@ export function recommendTweaks(
 export function pickReason(tweak: Tweak, hw: HardwareProfile): string {
   if (tweak.vendor) return "for your GPU";
   if (hw.laptop && tweak.category === "power") return "laptop battery";
+  if (hw.ramGB != null && hw.ramGB <= LOW_RAM_GB && tweak.tags.includes("ram"))
+    return `frees RAM (${Math.round(hw.ramGB)} GB)`;
+  if (hw.cores >= 8 && tweak.category === "gaming") return "multi-core CPU";
   return tweak.category;
 }

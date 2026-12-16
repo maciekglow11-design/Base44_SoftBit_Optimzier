@@ -25,6 +25,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { getDesktop, type ServiceItem, type StartupItem } from "@/lib/desktop";
+import { diagnoseStartup, summarizeStartup } from "@/lib/optimizer/startup-diagnostics";
 import { EmptyState, Panel } from "./bits";
 
 // ---------------------------------------------------------------------
@@ -36,6 +37,7 @@ function StartupApps() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<string | null>(null);
 
@@ -62,16 +64,20 @@ function StartupApps() {
     load();
   }, [load]);
 
+  const summary = useMemo(() => summarizeStartup(items), [items]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
+    return items.filter((i) => {
+      if (reviewOnly && diagnoseStartup(i).verdict !== "review") return false;
+      if (!q) return true;
+      return (
         i.name.toLowerCase().includes(q) ||
         i.command.toLowerCase().includes(q) ||
-        i.location.toLowerCase().includes(q),
-    );
-  }, [items, query]);
+        i.location.toLowerCase().includes(q)
+      );
+    });
+  }, [items, query, reviewOnly]);
 
   const toggle = async (item: StartupItem) => {
     if (!api) return;
@@ -103,6 +109,35 @@ function StartupApps() {
         </Button>
       }
     >
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Badge variant="secondary" className="font-normal">
+          {summary.enabled} enabled at boot
+        </Badge>
+        <Badge
+          variant="outline"
+          className={cn(
+            "font-normal",
+            summary.review > 0
+              ? "border-warning/30 bg-warning/10 text-warning"
+              : "border-border text-muted-foreground",
+          )}
+        >
+          {summary.review} worth reviewing
+        </Badge>
+        <Badge variant="outline" className="border-border font-normal text-muted-foreground">
+          {summary.keep} best left alone
+        </Badge>
+        <Button
+          variant={reviewOnly ? "secondary" : "ghost"}
+          size="sm"
+          className="h-7 text-[11px]"
+          onClick={() => setReviewOnly((v) => !v)}
+          disabled={summary.review === 0}
+        >
+          {reviewOnly ? "Show all entries" : "Only worth reviewing"}
+        </Button>
+      </div>
+
       <div className="relative mb-3">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -132,9 +167,32 @@ function StartupApps() {
           <TableBody>
             {filtered.map((item) => {
               const key = item.name + item.location;
+              const diagnosis = diagnoseStartup(item);
               return (
                 <TableRow key={key} className={cn(item.disabled && "opacity-50")}>
-                  <TableCell className="text-xs font-medium">{item.name}</TableCell>
+                  <TableCell className="text-xs font-medium">
+                    <div className="flex items-center gap-1.5">
+                      <span>{item.name}</span>
+                      {!item.disabled && diagnosis.verdict === "review" && (
+                        <Badge
+                          variant="outline"
+                          className="border-warning/30 bg-warning/10 px-1.5 py-0 text-[9px] font-normal text-warning"
+                          title={diagnosis.reason}
+                        >
+                          Review
+                        </Badge>
+                      )}
+                      {!item.disabled && diagnosis.verdict === "keep" && (
+                        <Badge
+                          variant="outline"
+                          className="border-border px-1.5 py-0 text-[9px] font-normal text-muted-foreground"
+                          title={diagnosis.reason}
+                        >
+                          Keep
+                        </Badge>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell
                     className="max-w-[300px] truncate font-mono text-[10px] text-muted-foreground"
                     title={item.command}
@@ -201,7 +259,9 @@ function StartupApps() {
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
         Disabling removes the entry after backing it up — you can re-enable anytime. Machine-wide
-        (HKLM) entries need admin rights and will fail from a non-elevated app.
+        (HKLM) entries need admin rights and will fail from a non-elevated app. The Review/Keep
+        badges are name-based guesses, not measurements — check what an entry belongs to before
+        touching it.
       </p>
     </Panel>
   );

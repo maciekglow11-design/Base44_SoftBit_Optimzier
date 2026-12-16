@@ -16,6 +16,8 @@ export interface HardwareProfile {
   gpuName: string | null;
   laptop: boolean;
   windows11: boolean;
+  /** Only true when the OS string positively says Windows 10 (browsers report "10/11"). */
+  windows10: boolean;
   ramGB: number | null;
   cores: number;
 }
@@ -42,11 +44,15 @@ export function detectGpuVendor(name: string | null | undefined): GpuVendor | nu
 }
 
 export function buildHardwareProfile(input: HardwareInput): HardwareProfile {
+  const os = input.os ?? "";
+  const windows11 = /Windows 11/i.test(os);
   return {
     vendor: detectGpuVendor(input.gpuName) ?? detectGpuVendor(input.gpuRenderer),
     gpuName: input.gpuName ?? input.gpuRenderer ?? null,
     laptop: !!input.hasBattery,
-    windows11: /Windows 11/i.test(input.os ?? ""),
+    windows11,
+    // Browsers report "Windows 10/11", which is not proof of either version.
+    windows10: !windows11 && /Windows 10\b/i.test(os) && !/10\/11/.test(os),
     ramGB: input.ramGB ?? null,
     cores: input.cores ?? 0,
   };
