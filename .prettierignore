@@ -6,3 +6,8 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+# Electron main/preload and the packaging scripts are hand-formatted (compact,
+# single-line require blocks). Formatting them with Prettier rewrites the whole
+# file and hides real changes, so they are excluded from both format and lint.
+electron
+scripts

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { OptimizerApp } from "@/components/optimizer/app-shell";
+import { LicenseProvider } from "@/hooks/use-license";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,5 +26,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <OptimizerApp />;
+  return (
+    <LicenseProvider>
+      <OptimizerApp />
+    </LicenseProvider>
+  );
 }

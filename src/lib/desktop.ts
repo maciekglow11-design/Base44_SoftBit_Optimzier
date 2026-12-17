@@ -96,6 +96,20 @@ export interface UpdateStatus {
   message: string;
 }
 
+export interface DesktopDevice {
+  id: string;
+  name: string;
+  platform: string;
+}
+
+/** License lease storage lives in Electron (DPAPI-encrypted in userData). */
+export interface DesktopLicenseApi {
+  device: () => Promise<DesktopDevice>;
+  read: () => Promise<unknown>;
+  write: (license: unknown) => Promise<{ ok: boolean; error?: string }>;
+  clear: () => Promise<{ ok: boolean }>;
+}
+
 export interface PcOptimizerApi {
   isElectron: true;
   scanTweaks: (specs: ScanSpec[]) => Promise<ScanResult[] | { error: string }>;
@@ -129,8 +143,10 @@ export interface PcOptimizerApi {
   }>;
   winIsMaximized?: () => Promise<{ maximized: boolean }>;
   onMaximized?: (cb: (v: boolean) => void) => () => void;
+  license?: DesktopLicenseApi;
   appInfo: () => Promise<{
     isElectron: boolean;
+    isPackaged?: boolean;
     version: string;
     platform: string;
     arch: string;

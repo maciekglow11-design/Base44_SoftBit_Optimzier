@@ -47,6 +47,14 @@ const api = {
   openExternal: (url) => ipcRenderer.invoke("shell:openExternal", url),
   appInfo: () => ipcRenderer.invoke("app:info"),
 
+  // license lease (account sign-in, machine binding)
+  license: {
+    device: () => ipcRenderer.invoke("license:device"),
+    read: () => ipcRenderer.invoke("license:read"),
+    write: (payload) => ipcRenderer.invoke("license:write", payload),
+    clear: () => ipcRenderer.invoke("license:clear"),
+  },
+
   // frameless window controls
   winControl: (action) => ipcRenderer.invoke("win:control", action),
   winIsMaximized: () => ipcRenderer.invoke("win:isMaximized"),

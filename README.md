@@ -20,6 +20,16 @@ Open `/pobierz` in the web preview to download the existing unsigned 1.2.0 insta
 
 Alternatively, download the repository ZIP, extract it, and run `public/downloads/softbit-1.2.0/Polacz-instalator.cmd` on Windows with all parts present. Compare the printed SHA256 with the expected value before running the resulting installer. Do not run the installer when the hashes differ. Pre-installation notes are in the same folder; the canonical manifest is `src/lib/installer-manifest.json`. Desktop staging excludes web downloads so a future installer does not embed older installers recursively.
 
+## Licensing — one account, a fixed number of PCs
+
+The app is sold as an account license, not as a file. A buyer signs in on the activation screen with the e-mail and password used in the SoftBit store; the license server checks the purchase, counts the seats and returns a lease bound to that PC's hardware fingerprint. Copying the installer or the `%APPDATA%` folder to another machine opens the activation screen, and a shared password only works up to the seat count — the buyer can release devices from the account panel. The lease lasts 14 days and renews on every launch, so the app keeps working for a 3-day offline grace window and then asks for a connection.
+
+- Reference server: `server/license-server.mjs` (no dependencies, scrypt password hashes, SHA-256 session tokens, seat limit, rate limiting). Deploy it behind HTTPS and keep `SOFTBIT_LICENSE_ADMIN_TOKEN` server-side.
+- Enforcement is active only in a packaged desktop build that was built with `VITE_LICENSE_API_URL` pointing at that server; a build without it stays unlocked, which is the safe default until the store is live.
+- `bun run dev` mounts the same server on `/license-api` and seeds `demo@softbit.pl` / `Softbit-Demo-2026` (2 seats) so activation can be tested in the web preview.
+
+Full API, deployment steps, threat model and the desktop build command are in `docs/licensing.md`.
+
 ## Development
 
 ```text

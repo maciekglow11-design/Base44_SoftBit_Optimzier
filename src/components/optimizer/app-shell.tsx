@@ -35,6 +35,9 @@ import { StartupView } from "./startup-view";
 import { FrameGenView } from "./framegen-view";
 import { AutopilotView } from "./autopilot-view";
 import { NetworkView } from "./network-view";
+import { LicenseCard } from "@/components/license/license-card";
+import { LicenseGate } from "@/components/license/license-gate";
+import { useLicense } from "@/lib/license/context";
 
 type ViewId =
   | "safety"
@@ -119,7 +122,16 @@ const NAV: { id: ViewId; label: string; icon: React.ReactNode; hint: string }[] 
 ];
 
 export function OptimizerApp() {
+  const license = useLicense();
+  // A packaged build with a license server configured refuses to start without a
+  // valid lease; the web preview and `--dev` desktop runs always open.
+  if (license.required && !license.hasAccess) return <LicenseGate />;
+  return <OptimizerShell />;
+}
+
+function OptimizerShell() {
   const [view, setView] = useState<ViewId>("dashboard");
+  const [licenseOpen, setLicenseOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const scan = useTweakScan();
   const { entries, add: addJournal, clear: clearJournal } = useJournal();
@@ -198,16 +210,19 @@ export function OptimizerApp() {
             })}
           </nav>
         </ScrollArea>
-        <div className="border-t border-sidebar-border p-4">
-          <div className="text-xs font-semibold text-warning">Closed beta · v1.2.0</div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-2 w-full justify-start px-0 text-xs text-muted-foreground"
-            onClick={() => setView("safety")}
-          >
-            Safety & release status
-          </Button>
+        <div className="space-y-3 border-t border-sidebar-border p-3">
+          <LicenseCard onOpen={() => setLicenseOpen(true)} />
+          <div className="px-1">
+            <div className="text-xs font-semibold text-warning">Closed beta · v1.2.0</div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-1 w-full justify-start px-0 text-xs text-muted-foreground"
+              onClick={() => setView("safety")}
+            >
+              Safety & release status
+            </Button>
+          </div>
         </div>
       </aside>
 
@@ -282,6 +297,7 @@ export function OptimizerApp() {
           </main>
         </ScrollArea>
       </div>
+      {licenseOpen && <LicenseGate onClose={() => setLicenseOpen(false)} />}
     </div>
   );
 }

@@ -484,7 +484,11 @@ export const MORE_TWEAKS: Tweak[] = [
     tags: ["privacy", "voice"],
     ps1: [
       `New-Item -Path '${R`HKCU:\SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy`}' -Force | Out-Null`,
-      reg(R`HKCU:\SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy`, "HasAccepted", 0),
+      reg(
+        R`HKCU:\SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy`,
+        "HasAccepted",
+        0,
+      ),
     ],
     note: "Cloud-based voice typing (Win+H) and Cortana-style dictation will need the setting back on.",
   },
@@ -499,8 +503,16 @@ export const MORE_TWEAKS: Tweak[] = [
     reboot: false,
     tags: ["drivers", "updates", "gaming"],
     ps1: [
-      reg(R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate`, "ExcludeWUDriversInQualityUpdate", 1),
-      reg(R`HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching`, "SearchOrderConfig", 0),
+      reg(
+        R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate`,
+        "ExcludeWUDriversInQualityUpdate",
+        1,
+      ),
+      reg(
+        R`HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching`,
+        "SearchOrderConfig",
+        0,
+      ),
     ],
     note: "You then update drivers yourself from the GPU vendor. Chipset and peripheral drivers will not arrive through Windows Update.",
   },
@@ -569,8 +581,12 @@ export const MORE_TWEAKS: Tweak[] = [
     admin: true,
     reboot: false,
     tags: ["security", "smb", "hardening"],
-    ps1: [`Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force -ErrorAction SilentlyContinue`],
-    revert: [`Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force -ErrorAction SilentlyContinue`],
+    ps1: [
+      `Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force -ErrorAction SilentlyContinue`,
+    ],
+    revert: [
+      `Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force -ErrorAction SilentlyContinue`,
+    ],
     note: "Very old NAS boxes, printers and scanners that only speak SMB1 will stop connecting.",
   },
   {
@@ -585,7 +601,11 @@ export const MORE_TWEAKS: Tweak[] = [
     tags: ["privacy", "network", "telemetry"],
     ps1: [
       `New-Item -Path '${R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator`}' -Force | Out-Null`,
-      reg(R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator`, "NoActiveProbe", 1),
+      reg(
+        R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator`,
+        "NoActiveProbe",
+        1,
+      ),
     ],
     revert: [
       `Remove-ItemProperty -Path '${R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator`}' -Name 'NoActiveProbe' -ErrorAction SilentlyContinue`,
@@ -622,9 +642,17 @@ export const MORE_TWEAKS: Tweak[] = [
     tags: ["privacy", "pen", "telemetry"],
     ps1: [
       `New-Item -Path '${R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC`}' -Force | Out-Null`,
-      reg(R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC`, "PreventHandwritingDataSharing", 1),
+      reg(
+        R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC`,
+        "PreventHandwritingDataSharing",
+        1,
+      ),
       `New-Item -Path '${R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports`}' -Force | Out-Null`,
-      reg(R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports`, "PreventHandwritingErrorReports", 1),
+      reg(
+        R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports`,
+        "PreventHandwritingErrorReports",
+        1,
+      ),
     ],
     revert: [
       `Remove-ItemProperty -Path '${R`HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC`}' -Name 'PreventHandwritingDataSharing' -ErrorAction SilentlyContinue`,
@@ -641,8 +669,20 @@ export const MORE_TWEAKS: Tweak[] = [
     admin: true,
     reboot: true,
     tags: ["memory", "stutter", "kernel"],
-    ps1: [reg(R`HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`, "DisablePagingExecutive", 1)],
-    revert: [reg(R`HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`, "DisablePagingExecutive", 0)],
+    ps1: [
+      reg(
+        R`HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`,
+        "DisablePagingExecutive",
+        1,
+      ),
+    ],
+    revert: [
+      reg(
+        R`HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`,
+        "DisablePagingExecutive",
+        0,
+      ),
+    ],
     note: "Only worth it with 16 GB of RAM or more. On low-memory PCs it leaves less room for games and can make things slower.",
   },
   {

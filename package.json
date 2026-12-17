@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "license:server": "node server/license-server.mjs",
     "desktop": "node scripts/run-electron.cjs --dev",
     "build:desktop": "node scripts/build-desktop.cjs",
     "package:desktop": "node scripts/package-desktop.cjs",

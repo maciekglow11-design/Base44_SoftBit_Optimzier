@@ -1,6 +1,6 @@
 // SoftBit Optimizer — Electron main process
 // Serves the web UI and exposes real OS-level capabilities via IPC.
-const { app, BrowserWindow, ipcMain, shell, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, dialog, safeStorage } = require("electron");
 const { spawn, execFile } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -11,6 +11,7 @@ const { startLocalServer } = require('./local-server.cjs');
 const { scanScript, runWindowsScript, parsePresentMonCsv, quote } = require('./windows-tools.cjs');
 const { createProfileManager } = require('./profiles.cjs');
 const { setupUpdates } = require('./updates.cjs');
+const { createLicense } = require('./license.cjs');
 const isDev = process.argv.includes('--dev');
 const PORT = 8080;
 let mainWindow = null, localServer = null, profileManager = null, updates = null;
@@ -84,6 +85,10 @@ async function psJsonParsed(script, timeoutMs) {
 function psArray(script, timeoutMs) {
   return psJsonParsed(`& { ${script} } | ConvertTo-Json -Depth 4 -Compress`, timeoutMs);
 }
+
+// License lease: account sign-in happens against the license API, this process
+// only owns the encrypted on-disk copy and the machine fingerprint.
+const licenseStore = createLicense({ app, safeStorage, psJson, log });
 
 // ------------------------------------------------------------------
 // IPC: system stats
@@ -463,8 +468,17 @@ ipcMain.handle("shell:openExternal", (_e, url) => {
   return { ok: true };
 });
 
+// ------------------------------------------------------------------
+// IPC: license lease (account sign-in, machine binding)
+// ------------------------------------------------------------------
+ipcMain.handle("license:device", () => licenseStore.device());
+ipcMain.handle("license:read", () => licenseStore.read());
+ipcMain.handle("license:write", (_e, payload) => licenseStore.write(payload));
+ipcMain.handle("license:clear", () => licenseStore.clear());
+
 ipcMain.handle("app:info", () => ({
   isElectron: true,
+  isPackaged: app.isPackaged,
   version: app.getVersion(),
   platform: process.platform,
   arch: process.arch,
