@@ -549,7 +549,8 @@ app.whenReady().then(async()=>{
   trustedOrigin=new globalThis.URL(url).origin;
   if(process.platform==='win32') profileManager=createProfileManager(app.getPath('userData'),psJson,log);
   updates=setupUpdates(app,log);
-  createWindow(url);
+  // The public site owns "/", so the desktop shell opens the app route directly.
+  createWindow(url + '/aplikacja');
  }catch(error){log(error);dialog.showErrorBox('SoftBit Optimizer',String(error.message)+'\nDziennik: '+logFile());app.quit();}
 });
 app.on('window-all-closed',()=>app.quit());

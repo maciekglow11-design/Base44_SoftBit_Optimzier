@@ -1,34 +1,54 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { OptimizerApp } from "@/components/optimizer/app-shell";
-import { LicenseProvider } from "@/hooks/use-license";
+import { CtaBand } from "@/components/site/cta-band";
+import { FaqSection } from "@/components/site/faq-section";
+import { FeatureGrid } from "@/components/site/feature-grid";
+import { Hero } from "@/components/site/hero";
+import { HowItWorks } from "@/components/site/how-it-works";
+import { LicenseSection } from "@/components/site/license-section";
+import { SafetySection } from "@/components/site/safety-section";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SoftBit Optimizer — Windows Safety & Performance" },
+      { title: "SoftBit Optimizer — optymalizacja Windows z kopią i cofnięciem" },
       {
         name: "description",
         content:
-          "Desktop PC optimizer by SoftBit: live system telemetry, adaptive AI autopilot, 184 Windows tweaks, process/startup/service control, frame generation tools and a self-learning performance engine.",
+          "SoftBit Optimizer: telemetria systemu, 184 tweaki dopasowane do sprzętu, profile gier i pełny dziennik zmian. Windows 10/11. Pobierz zamkniętą betę 1.2.0.",
       },
-      { property: "og:title", content: "SoftBit Optimizer — Closed Beta" },
+      {
+        property: "og:title",
+        content: "SoftBit Optimizer — Windows, który działa tak, jak powinien",
+      },
       {
         property: "og:description",
         content:
-          "Windows optimization toolkit: system detection, tweak library, script builder and cleanup tools.",
+          "Odczyty zamiast obietnic: telemetria, tweaki z kopią zapasową, wykrywanie konfliktów i cofanie zmian jednym kliknięciem.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: LandingPage,
 });
 
-function Index() {
+function LandingPage() {
   return (
-    <LicenseProvider>
-      <OptimizerApp />
-    </LicenseProvider>
+    <div lang="pl" className="site-root min-h-screen">
+      <SiteHeader />
+      <main>
+        <Hero />
+        <FeatureGrid />
+        <HowItWorks />
+        <SafetySection />
+        <LicenseSection />
+        <FaqSection />
+        <CtaBand />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

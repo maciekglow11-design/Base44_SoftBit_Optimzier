@@ -78,11 +78,16 @@ function DownloadInstaller() {
       className="optimizer-root min-h-screen bg-background px-6 py-12 text-foreground sm:py-20"
     >
       <div className="mx-auto max-w-2xl">
-        <Button asChild variant="ghost" className="mb-12">
-          <Link to="/">
-            <ArrowLeft /> Wróć do aplikacji
-          </Link>
-        </Button>
+        <div className="mb-12 flex flex-wrap items-center gap-2">
+          <Button asChild variant="ghost">
+            <Link to="/">
+              <ArrowLeft /> Strona główna
+            </Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link to="/aplikacja">Otwórz aplikację</Link>
+          </Button>
+        </div>
         <img src={logo.url} alt="SoftBit" className="mb-6 h-20 w-20 object-contain" />
         <h1 className="text-3xl font-semibold sm:text-4xl">SoftBit Optimizer</h1>
         <p className="mt-3 text-lg text-muted-foreground">

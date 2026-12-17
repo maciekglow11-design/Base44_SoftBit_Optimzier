@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AplikacjaRouteImport } from './routes/aplikacja'
 import { Route as PobierzRouteImport } from './routes/pobierz'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AplikacjaRoute = AplikacjaRouteImport.update({
+  id: '/aplikacja',
+  path: '/aplikacja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PobierzRoute = PobierzRouteImport.update({
@@ -25,27 +31,31 @@ const PobierzRoute = PobierzRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aplikacja': typeof AplikacjaRoute
   '/pobierz': typeof PobierzRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aplikacja': typeof AplikacjaRoute
   '/pobierz': typeof PobierzRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aplikacja': typeof AplikacjaRoute
   '/pobierz': typeof PobierzRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pobierz'
+  fullPaths: '/' | '/aplikacja' | '/pobierz'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pobierz'
-  id: '__root__' | '/' | '/pobierz'
+  to: '/' | '/aplikacja' | '/pobierz'
+  id: '__root__' | '/' | '/aplikacja' | '/pobierz'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AplikacjaRoute: typeof AplikacjaRoute
   PobierzRoute: typeof PobierzRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aplikacja': {
+      id: '/aplikacja'
+      path: '/aplikacja'
+      fullPath: '/aplikacja'
+      preLoaderRoute: typeof AplikacjaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pobierz': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AplikacjaRoute: AplikacjaRoute,
   PobierzRoute: PobierzRoute,
 }
 export const routeTree = rootRouteImport
