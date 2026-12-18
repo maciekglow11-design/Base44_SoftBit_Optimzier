@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/softbit-logo.png.asset.json";
-import { assembleInstaller, installerDirectory, installerManifest } from "@/lib/installer-download";
+import { assembleInstaller, installerAvailable, installerManifest } from "@/lib/installer-download";
 
 export const Route = createFileRoute("/pobierz")({
   head: () => ({
@@ -30,6 +30,7 @@ function DownloadInstaller() {
   const [busy, setBusy] = useState(false);
   const [received, setReceived] = useState(0);
   const [message, setMessage] = useState("");
+  const [available, setAvailable] = useState<boolean | null>(null);
   const controller = useRef<AbortController | null>(null);
   const objectUrl = useRef<string | null>(null);
 
@@ -40,6 +41,14 @@ function DownloadInstaller() {
     },
     [],
   );
+
+  useEffect(() => {
+    const current = new AbortController();
+    installerAvailable(current.signal).then((ok) => {
+      if (!current.signal.aborted) setAvailable(ok);
+    });
+    return () => current.abort();
+  }, []);
 
   async function download() {
     if (controller.current) return;
@@ -97,9 +106,13 @@ function DownloadInstaller() {
             132.9 MiB · installer with shortcuts and an uninstaller
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={download} disabled={busy} className="h-10 px-4">
+            <Button onClick={download} disabled={busy || available !== true} className="h-10 px-4">
               <Download />
-              {busy ? "Downloading…" : "Download installer (.exe)"}
+              {busy
+                ? "Downloading…"
+                : available === false
+                  ? "Installer not in this build"
+                  : "Download installer (.exe)"}
             </Button>
             {busy && (
               <Button
@@ -125,6 +138,13 @@ function DownloadInstaller() {
               </p>
             </div>
           )}
+          {available === false && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              This build doesn't contain the 1.2.0 installer files, so there is nothing to download
+              yet. The 17 parts belong in public/downloads/softbit-1.2.0 — see "Installer from a
+              repository copy" below.
+            </p>
+          )}
           <p role="status" aria-live="polite" className="mt-4 min-h-12 text-sm">
             {message}
           </p>
@@ -141,7 +161,7 @@ function DownloadInstaller() {
             machine.
           </p>
           <Button asChild variant="outline" className="mt-5">
-            <a href={installerDirectory + "Przeczytaj-przed-instalacja.txt"} download>
+            <a href="/downloads/przeczytaj-przed-instalacja.txt" download>
               <FileText /> Read before installing
             </a>
           </Button>

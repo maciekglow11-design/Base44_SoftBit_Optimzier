@@ -1,0 +1,33 @@
+SoftBit Optimizer 1.2.0 — read before installing
+=================================================
+
+1. Requirements
+   Windows 10 or Windows 11, 64-bit. Administrator rights are needed only for
+   the machine-wide tweaks you choose; user-level tweaks run without elevation.
+
+2. Unsigned beta
+   This build is not code-signed, so Windows SmartScreen will warn you. Confirm
+   the file hash instead of trusting the warning. Do not turn off your antivirus
+   or add exclusions for the installer.
+
+3. Verify the file
+   The download page shows the expected SHA256 of the assembled installer.
+   In PowerShell:
+
+       Get-FileHash .\SoftBit-Optimizer-1.2.0-Setup.exe -Algorithm SHA256
+
+   The printed hash must match the one on the download page exactly. If it does
+   not, delete the file and download again — never run it.
+
+4. What the app changes
+   Every tweak writes a specific registry value or runs a specific command that
+   is shown in the app before you apply it. The app snapshots the previous state
+   so the change can be reverted from the Recovery tab.
+
+5. Uninstalling
+   Uninstalling the app does not revert Windows tweaks. Revert them in the app
+   first. Recovery backups stay on the machine after uninstall.
+
+6. Testing status
+   Startup, login and system-change behaviour still need testing on a real
+   Windows machine before a public release. This is a closed beta.

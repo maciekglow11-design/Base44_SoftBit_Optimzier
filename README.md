@@ -18,7 +18,9 @@ Windows desktop performance toolkit with a browser preview. This is not a public
 
 Open `/pobierz` in the web preview to download the existing unsigned 1.2.0 installer. All bytes are stored in `public/downloads/softbit-1.2.0` as 17 ordered parts under 10 MB, avoiding the repository's single-file limit. The browser validates every part and the full SHA256 before handing one `.exe` to its download manager. This is a manual download, not an update feed; existing release limitations still apply.
 
-Alternatively, download the repository ZIP, extract it, and run `public/downloads/softbit-1.2.0/Polacz-instalator.cmd` on Windows with all parts present. Compare the printed SHA256 with the expected value before running the resulting installer. Do not run the installer when the hashes differ. Pre-installation notes are in the same folder; the canonical manifest is `src/lib/installer-manifest.json`. Desktop staging excludes web downloads so a future installer does not embed older installers recursively.
+Alternatively, download the repository ZIP, extract it, and run `public/downloads/softbit-1.2.0/Polacz-instalator.cmd` on Windows with all parts present. Compare the printed SHA256 with the expected value before running the resulting installer. Do not run the installer when the hashes differ. Pre-installation notes are in `public/downloads/przeczytaj-przed-instalacja.txt`; the canonical manifest is `src/lib/installer-manifest.json`.
+
+The parts are release artifacts, so a fresh clone has none until they are committed. After `npm run package:installer` produces a new `.exe`, run `npm run package:parts` (it reads `release/SoftBit-Optimizer-<version>-Setup.exe` by default or a path you pass) to rewrite the parts, `Polacz-instalator.cmd` and the manifest together. Until they are committed, `/pobierz` reports that this build has no installer instead of offering a download that cannot finish. Desktop staging excludes web downloads so a future installer does not embed older installers recursively.
 
 ## Licensing — one account, a fixed number of PCs
 

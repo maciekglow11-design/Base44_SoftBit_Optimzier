@@ -3,6 +3,21 @@ import manifest from "./installer-manifest.json";
 export const installerManifest = manifest;
 export const installerDirectory = "/downloads/softbit-1.2.0/";
 
+export async function installerAvailable(signal?: AbortSignal): Promise<boolean> {
+  const first = manifest.parts[0];
+  if (!first) return false;
+  try {
+    const response = await fetch(installerDirectory + first.name, {
+      method: "HEAD",
+      signal: signal ?? null,
+      cache: "no-store",
+    });
+    return response.ok && !(response.headers.get("content-type") ?? "").includes("text/html");
+  } catch {
+    return false;
+  }
+}
+
 async function sha256(data: ArrayBuffer): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(hash), (value) => value.toString(16).padStart(2, "0")).join("");

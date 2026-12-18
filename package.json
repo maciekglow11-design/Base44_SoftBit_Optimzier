@@ -16,7 +16,8 @@
     "desktop": "node scripts/run-electron.cjs --dev",
     "build:desktop": "node scripts/build-desktop.cjs",
     "package:desktop": "node scripts/package-desktop.cjs",
-    "package:installer": "node scripts/make-installer.cjs"
+    "package:installer": "node scripts/make-installer.cjs",
+    "package:parts": "node scripts/pack-installer-parts.cjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
