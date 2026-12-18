@@ -1,17 +1,25 @@
+import { cn } from "@/lib/utils";
+
 export function SectionHeading({
-  eyebrow,
+  label,
   title,
   description,
+  className,
 }: {
-  eyebrow: string;
+  label: string;
   title: string;
-  description: string;
+  description?: string;
+  className?: string;
 }) {
   return (
-    <div className="max-w-2xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-      <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
+    <div className={cn("max-w-2xl", className)}>
+      <p className="font-mono text-[11px] tracking-wide text-primary">{label}</p>
+      <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.9rem]">
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{description}</p>
+      ) : null}
     </div>
   );
 }

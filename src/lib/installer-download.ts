@@ -17,10 +17,10 @@ export async function assembleInstaller(
   for (const part of manifest.parts) {
     signal.throwIfAborted();
     const response = await fetch(installerDirectory + part.name, { signal });
-    if (!response.ok) throw new Error("Nie udało się pobrać części instalatora. Spróbuj ponownie.");
+    if (!response.ok) throw new Error("Couldn't fetch an installer part. Please try again.");
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength !== part.size || (await sha256(buffer)) !== part.sha256) {
-      throw new Error("Pobrany plik jest niekompletny lub uszkodzony. Spróbuj ponownie.");
+      throw new Error("A downloaded part was incomplete or corrupted. Please try again.");
     }
     buffers.push(buffer);
     received += buffer.byteLength;
@@ -29,7 +29,7 @@ export async function assembleInstaller(
   signal.throwIfAborted();
   const blob = new Blob(buffers, { type: "application/vnd.microsoft.portable-executable" });
   if (blob.size !== manifest.size || (await sha256(await blob.arrayBuffer())) !== manifest.sha256) {
-    throw new Error("Weryfikacja instalatora nie powiodła się. Plik nie został zapisany.");
+    throw new Error("Installer verification failed. The file was not saved.");
   }
   signal.throwIfAborted();
   return blob;

@@ -8,15 +8,16 @@ import { assembleInstaller, installerDirectory, installerManifest } from "@/lib/
 export const Route = createFileRoute("/pobierz")({
   head: () => ({
     meta: [
-      { title: "Pobierz instalator — SoftBit Optimizer 1.2.0" },
+      { title: "Download — SoftBit Optimizer 1.2.0" },
       {
         name: "description",
-        content: "Instalator zamkniętej bety SoftBit Optimizer 1.2.0 dla Windows 10 i 11, 64-bit.",
+        content:
+          "Windows 10 and 11, 64-bit installer for the SoftBit Optimizer 1.2.0 closed beta, with download integrity checks.",
       },
-      { property: "og:title", content: "Pobierz SoftBit Optimizer 1.2.0" },
+      { property: "og:title", content: "Download SoftBit Optimizer 1.2.0" },
       {
         property: "og:description",
-        content: "Instalator Windows zamkniętej bety z weryfikacją integralności pobrania.",
+        content: "Closed beta Windows installer with per-part download verification.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -57,14 +58,14 @@ function DownloadInstaller() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      setMessage("Instalator sprawdzony. Plik został przekazany do pobrania przez przeglądarkę.");
+      setMessage("Installer verified. Your browser is handing the file over now.");
     } catch (error) {
       setMessage(
         current.signal.aborted
-          ? "Pobieranie anulowane."
+          ? "Download cancelled."
           : error instanceof Error
             ? error.message
-            : "Pobieranie nie powiodło się. Spróbuj ponownie.",
+            : "The download failed. Please try again.",
       );
     } finally {
       controller.current = null;
@@ -73,53 +74,54 @@ function DownloadInstaller() {
   }
 
   return (
-    <main
-      lang="pl"
-      className="optimizer-root min-h-screen bg-background px-6 py-12 text-foreground sm:py-20"
-    >
+    <main lang="en" className="site-root min-h-screen px-6 py-12 sm:py-20">
       <div className="mx-auto max-w-2xl">
         <div className="mb-12 flex flex-wrap items-center gap-2">
           <Button asChild variant="ghost">
             <Link to="/">
-              <ArrowLeft /> Strona główna
+              <ArrowLeft /> Home
             </Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link to="/aplikacja">Otwórz aplikację</Link>
+            <Link to="/aplikacja">Open the app</Link>
           </Button>
         </div>
-        <img src={logo.url} alt="SoftBit" className="mb-6 h-20 w-20 object-contain" />
-        <h1 className="text-3xl font-semibold sm:text-4xl">SoftBit Optimizer</h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          1.2.0 · Zamknięta beta · Windows 10 / 11 (64-bit)
+        <img src={logo.url} alt="SoftBit" className="mb-6 h-16 w-16 object-contain" />
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">SoftBit Optimizer</h1>
+        <p className="mt-3 font-mono text-sm text-muted-foreground">
+          1.2.0 · closed beta · Windows 10 / 11 (64-bit)
         </p>
         <section className="mt-10 border-y border-border py-8">
-          <p className="break-all text-sm">{installerManifest.filename}</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            132,9 MiB · Instalator ze skrótami i deinstalatorem
+          <p className="break-all font-mono text-sm">{installerManifest.filename}</p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">
+            132.9 MiB · installer with shortcuts and an uninstaller
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={download} disabled={busy}>
+            <Button onClick={download} disabled={busy} className="h-10 px-4">
               <Download />
-              {busy ? "Pobieranie…" : "Pobierz instalator .exe"}
+              {busy ? "Downloading…" : "Download installer (.exe)"}
             </Button>
             {busy && (
-              <Button variant="outline" onClick={() => controller.current?.abort()}>
-                <X /> Anuluj
+              <Button
+                variant="outline"
+                onClick={() => controller.current?.abort()}
+                className="h-10"
+              >
+                <X /> Cancel
               </Button>
             )}
           </div>
           {busy && (
             <div className="mt-5">
               <progress
-                aria-label="Postęp pobierania"
+                aria-label="Download progress"
                 value={received}
                 max={installerManifest.size}
-                className="h-3 w-full accent-primary"
+                className="h-2 w-full accent-primary"
               />
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
                 {Math.floor((received / installerManifest.size) * 100)}%
-                {received === installerManifest.size ? " · Sprawdzanie pliku…" : ""}
+                {received === installerManifest.size ? " · verifying file…" : ""}
               </p>
             </div>
           )}
@@ -128,27 +130,27 @@ function DownloadInstaller() {
           </p>
         </section>
         <section className="py-8 text-sm leading-relaxed">
-          <h2 className="text-lg font-semibold">Przed instalacją</h2>
+          <h2 className="text-base font-semibold">Before you install</h2>
           <p className="mt-3 text-muted-foreground">
-            Ta beta nie ma podpisu wydawcy. Windows może wyświetlić ostrzeżenie. Nie wyłączaj
-            antywirusa. Testy uruchomienia i zmian systemowych na prawdziwym Windowsie nadal są
-            wymagane przed publiczną premierą.
+            This beta isn't code-signed, so Windows may show a SmartScreen warning. Don't disable
+            your antivirus for it. Startup and system-change testing on a real Windows machine is
+            still required before a public release.
           </p>
           <p className="mt-3 text-muted-foreground">
-            Odinstalowanie aplikacji nie cofa zmian w Windowsie. Kopie odzyskiwania pozostają na
-            komputerze.
+            Uninstalling the app does not revert Windows tweaks. Recovery backups stay on the
+            machine.
           </p>
           <Button asChild variant="outline" className="mt-5">
             <a href={installerDirectory + "Przeczytaj-przed-instalacja.txt"} download>
-              <FileText /> Przeczytaj przed instalacją
+              <FileText /> Read before installing
             </a>
           </Button>
           <details className="mt-8 border-t border-border pt-5">
-            <summary className="cursor-pointer">Instalator z kopii repozytorium</summary>
+            <summary className="cursor-pointer">Installer from a repository copy</summary>
             <p className="mt-3 text-muted-foreground">
-              W pobranej kopii repozytorium otwórz folder public/downloads/softbit-1.2.0 i uruchom
-              Polacz-instalator.cmd. Wszystkie 17 części musi znajdować się w tym samym folderze.
-              Porównaj wyświetloną sumę SHA256 z oczekiwaną przed uruchomieniem pliku .exe.
+              In a downloaded copy of the repository, open the public/downloads/softbit-1.2.0 folder
+              and run Polacz-instalator.cmd. All 17 parts must sit in that same folder. Compare the
+              printed SHA256 with the expected value before running the .exe.
             </p>
             <p className="mt-3 break-all font-mono text-xs">SHA256: {installerManifest.sha256}</p>
           </details>

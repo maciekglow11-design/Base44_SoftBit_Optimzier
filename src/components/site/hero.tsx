@@ -4,71 +4,74 @@ import {
   Brain,
   Check,
   Download,
-  Gauge,
-  Gamepad2,
+  LayoutDashboard,
   ListChecks,
+  Minus,
   ShieldCheck,
   SlidersHorizontal,
-  Wifi,
-  Zap,
+  Square,
+  Undo2,
+  X,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/softbit-logo.png.asset.json";
 
-const STATS = [
-  { value: "184", label: "tweaki w bibliotece" },
-  { value: "11", label: "profili gier" },
-  { value: "3 dni", label: "pracy bez internetu" },
-  { value: "1 klik", label: "żeby cofnąć zmianę" },
+const COUNTS = [
+  { value: "184", label: "tweaks in the library" },
+  { value: "114", label: "rated safe" },
+  { value: "11", label: "game profiles" },
+  { value: "3 days", label: "of offline use" },
 ];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-border/60">
-      <div className="site-grid absolute inset-0" />
-      <div className="pointer-events-none absolute -top-48 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-      <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
+    <section className="border-b border-border">
+      <div className="mx-auto max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.02fr] lg:gap-14">
           <div>
-            <Badge
-              variant="outline"
-              className="gap-1.5 border-warning/30 bg-warning/10 text-warning"
-            >
-              <Zap className="h-3 w-3" />
-              Zamknięta beta · wersja 1.2.0
-            </Badge>
-            <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-              Windows, który działa <span className="text-primary">tak, jak powinien.</span>
+            <p className="font-mono text-[11px] tracking-wide text-muted-foreground">
+              Windows 10 &amp; 11 · 64-bit · closed beta
+            </p>
+            <h1 className="mt-4 text-[2.5rem] font-semibold leading-[1.04] tracking-tight sm:text-[3.3rem]">
+              Windows tuning that <span className="text-primary">keeps receipts.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              SoftBit Optimizer pokazuje, co naprawdę obciąża Twój komputer, dobiera zmiany do
-              Twojego sprzętu i pozwala każdą z nich cofnąć. Bez obietnic bez pokrycia — tylko
-              odczyty, kopie zapasowe i pełny dziennik.
+            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+              SoftBit reads what is actually running on your PC, proposes changes that fit the
+              hardware in front of it, and saves the previous state before it touches anything.
+              Don&apos;t like the result? Put it back.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="h-11 px-5">
                 <Link to="/pobierz">
-                  <Download /> Pobierz instalator
+                  <Download /> Download installer
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className="h-11 px-5">
                 <Link to="/aplikacja">
-                  Otwórz aplikację <ArrowRight />
+                  Open the app <ArrowRight />
                 </Link>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Windows 10 / 11 · 64-bit · 139 MB · instalator bety bez podpisu wydawcy
+            <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              139 MB · unsigned beta build · SmartScreen will ask
             </p>
           </div>
-          <AppPreview />
+          <AppWindow />
         </div>
-        <dl className="mt-14 grid grid-cols-2 gap-6 border-t border-border/60 pt-8 sm:grid-cols-4">
-          {STATS.map((stat) => (
-            <div key={stat.label}>
-              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-              <dd className="mt-1 text-2xl font-semibold tracking-tight">{stat.value}</dd>
+
+        <dl className="mt-14 grid grid-cols-2 gap-y-5 border-t border-border pt-6 sm:mt-16 sm:grid-cols-4 sm:gap-y-0">
+          {COUNTS.map((count, index) => (
+            <div
+              key={count.label}
+              className={
+                index === 0
+                  ? "sm:pr-6"
+                  : "sm:border-l sm:border-border sm:pl-6 sm:pr-6 sm:last:pr-0"
+              }
+            >
+              <dd className="font-mono text-2xl font-medium tracking-tight">{count.value}</dd>
+              <dt className="mt-1 text-[13px] text-muted-foreground">{count.label}</dt>
             </div>
           ))}
         </dl>
@@ -77,116 +80,125 @@ export function Hero() {
   );
 }
 
-const PREVIEW_NAV = [
-  { icon: ListChecks, active: false },
-  { icon: Gauge, active: true },
-  { icon: Brain, active: false },
-  { icon: SlidersHorizontal, active: false },
-  { icon: Gamepad2, active: false },
+const WINDOW_NAV = [
+  { icon: LayoutDashboard, label: "Dashboard", active: true },
+  { icon: ListChecks, label: "Tweaks" },
+  { icon: Brain, label: "Autopilot" },
+  { icon: SlidersHorizontal, label: "Profiles" },
+  { icon: ShieldCheck, label: "Safety" },
 ];
 
-const PREVIEW_ROWS = [
-  { name: "Timer resolution", risk: "Bezpieczny", on: true },
-  { name: "DNS Cloudflare", risk: "Bezpieczny", on: true },
-  { name: "Game Mode", risk: "Umiarkowany", on: false },
+const READINGS = [
+  ["cpu", "25/25"],
+  ["mem", "20/20"],
+  ["disk", "10/10"],
 ];
 
-function AppPreview() {
+const RECENT = [
+  { name: "Disable background apps", risk: "safe" },
+  { name: "Ultimate Performance plan", risk: "safe" },
+  { name: "Disable SysMain", risk: "moderate" },
+];
+
+function AppWindow() {
   return (
-    <div className="relative" aria-hidden="true">
-      <div className="absolute -inset-6 rounded-[2rem] bg-primary/10 blur-2xl" />
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-black/40">
-        <div className="flex items-center gap-2 border-b border-border bg-background/60 px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
-          <span className="ml-2 text-[11px] text-muted-foreground">SoftBit Optimizer</span>
-          <span className="ml-auto rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning">
-            1.2.0 beta
-          </span>
+    <figure>
+      <div
+        aria-hidden="true"
+        className="overflow-hidden rounded-lg border border-border bg-card shadow-[0_28px_70px_-30px_oklch(0_0_0/0.95)]"
+      >
+        <div className="flex items-center gap-2 border-b border-border bg-background/50 px-3 py-2">
+          <img src={logo.url} alt="" className="h-4 w-4 object-contain" />
+          <span className="text-[11px] font-medium text-foreground/85">SoftBit Optimizer</span>
+          <span className="font-mono text-[10px] text-muted-foreground">1.2.0 beta</span>
+          <div className="ml-auto flex items-center gap-3 text-muted-foreground">
+            <Minus className="h-3 w-3" />
+            <Square className="h-2.5 w-2.5" />
+            <X className="h-3 w-3" />
+          </div>
         </div>
-        <div className="grid grid-cols-[2.75rem_1fr]">
-          <div className="flex flex-col items-center gap-3 border-r border-border bg-background/40 py-4">
-            {PREVIEW_NAV.map(({ icon: Icon, active }, index) => (
+
+        <div className="grid grid-cols-[6.75rem_1fr]">
+          <div className="space-y-0.5 border-r border-border bg-background/40 p-1.5">
+            {WINDOW_NAV.map(({ icon: Icon, label, active }) => (
               <span
-                key={index}
+                key={label}
                 className={
                   active
-                    ? "flex h-7 w-7 items-center justify-center rounded-md bg-primary/15 text-primary"
-                    : "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground"
+                    ? "flex items-center gap-2 rounded-sm bg-accent px-1.5 py-1.5 text-[10px] text-foreground"
+                    : "flex items-center gap-2 rounded-sm px-1.5 py-1.5 text-[10px] text-muted-foreground"
                 }
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3 w-3 shrink-0" />
+                <span className="truncate">{label}</span>
               </span>
             ))}
           </div>
-          <div className="space-y-3 p-4">
-            <div className="flex items-center justify-between gap-2">
+
+          <div className="space-y-2.5 p-3">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Dashboard
+                <p className="text-[10px] text-muted-foreground">System health</p>
+                <p className="font-mono text-2xl leading-tight">
+                  80<span className="text-xs text-muted-foreground">/100</span>
                 </p>
-                <p className="text-sm font-semibold">Stan systemu</p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-1 text-[10px] font-medium text-success">
-                <ShieldCheck className="h-3 w-3" /> Kopia zapisana
+              <span className="inline-flex items-center gap-1 rounded-sm border border-success/30 bg-success/10 px-1.5 py-0.5 text-[10px] text-success">
+                <ShieldCheck className="h-2.5 w-2.5" /> backup ok
               </span>
             </div>
-            <div className="rounded-lg border border-border bg-background/40 p-3">
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-[11px] text-muted-foreground">Wynik zdrowia</p>
-                  <p className="text-3xl font-semibold text-success">
-                    80<span className="text-sm font-normal text-muted-foreground">/100</span>
-                  </p>
+
+            <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div className="h-full w-4/5 rounded-full bg-primary" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+              {READINGS.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between rounded-sm border border-border/70 px-1.5 py-1"
+                >
+                  <span className="text-muted-foreground">{label}</span>
+                  <span>{value}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground">Dobry</span>
-              </div>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
-                <div className="h-full w-4/5 rounded-full bg-primary" />
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-muted-foreground">
-                {[
-                  ["CPU", "25/25"],
-                  ["RAM", "20/20"],
-                  ["Dysk", "10/10"],
-                ].map(([label, value]) => (
-                  <div key={label} className="rounded border border-border/70 px-2 py-1">
-                    <span>{label}</span>
-                    <span className="ml-1 font-medium text-success">{value}</span>
+              ))}
+            </div>
+
+            <div>
+              <p className="mb-1 text-[10px] text-muted-foreground">Recent changes</p>
+              <div className="space-y-1">
+                {RECENT.map((row) => (
+                  <div
+                    key={row.name}
+                    className="flex items-center gap-1.5 rounded-sm border border-border/70 px-1.5 py-1"
+                  >
+                    <Check className="h-2.5 w-2.5 shrink-0 text-success" />
+                    <span className="truncate text-[10px]">{row.name}</span>
+                    <span
+                      className={
+                        row.risk === "safe"
+                          ? "ml-auto font-mono text-[9px] text-success"
+                          : "ml-auto font-mono text-[9px] text-warning"
+                      }
+                    >
+                      {row.risk}
+                    </span>
+                    <Undo2 className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />
                   </div>
                 ))}
               </div>
             </div>
-            <div className="space-y-1.5">
-              {PREVIEW_ROWS.map((row) => (
-                <div
-                  key={row.name}
-                  className="flex items-center gap-2 rounded-md border border-border/70 bg-background/30 px-2.5 py-2"
-                >
-                  <span
-                    className={
-                      row.on
-                        ? "flex h-4 w-4 items-center justify-center rounded-sm bg-primary text-primary-foreground"
-                        : "h-4 w-4 rounded-sm border border-border"
-                    }
-                  >
-                    {row.on && <Check className="h-3 w-3" />}
-                  </span>
-                  <span className="text-[11px]">{row.name}</span>
-                  <span className="ml-auto text-[10px] text-muted-foreground">{row.risk}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
+
+        <div className="flex items-center justify-between border-t border-border bg-background/40 px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
+          <span>backup saved · 2 min ago</span>
+          <span>12 / 184 applied</span>
+        </div>
       </div>
-      <div className="absolute -right-3 -top-4 hidden items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] shadow-lg sm:flex">
-        <Brain className="h-3.5 w-3.5 text-primary" /> Autopilot gotowy
-      </div>
-      <div className="absolute -bottom-4 -left-3 hidden items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] shadow-lg sm:flex">
-        <Wifi className="h-3.5 w-3.5 text-success" /> 12 tweaków dobranych do sprzętu
-      </div>
-    </div>
+      <figcaption className="mt-3 font-mono text-[10px] text-muted-foreground">
+        Dashboard — readings from the local machine, nothing uploaded
+      </figcaption>
+    </figure>
   );
 }

@@ -31,6 +31,7 @@
 
 @theme inline {
   --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -153,39 +154,38 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
-/* Public product site — same restrained palette as the app, with a deeper backdrop. */
+/*
+ * Public product site — a quieter neutral surface than the app, with one blue accent.
+ * Deliberately flat: no glows, no gradients, no decorative grid.
+ */
 .site-root {
   color-scheme: dark;
-  --background: oklch(0.145 0.014 255);
-  --foreground: oklch(0.955 0.006 255);
-  --card: oklch(0.195 0.016 255);
+  --background: oklch(0.152 0.007 265);
+  --foreground: oklch(0.925 0.004 265);
+  --card: oklch(0.185 0.008 265);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.21 0.016 255);
+  --popover: oklch(0.2 0.008 265);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.73 0.15 250);
-  --primary-foreground: oklch(0.14 0.025 250);
+  --primary: oklch(0.71 0.12 247);
+  --primary-foreground: oklch(0.16 0.02 247);
   --ring: var(--primary);
-  --secondary: oklch(0.25 0.016 255);
+  --secondary: oklch(0.225 0.008 265);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.23 0.014 255);
-  --muted-foreground: oklch(0.72 0.018 255);
-  --accent: oklch(0.27 0.03 250);
+  --muted: oklch(0.21 0.007 265);
+  --muted-foreground: oklch(0.665 0.01 265);
+  --accent: oklch(0.25 0.02 247);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.32 0.016 255);
+  --border: oklch(0.285 0.008 265);
   --input: var(--border);
-  --success: oklch(0.72 0.15 158);
-  --warning: oklch(0.81 0.14 82);
-  --info: oklch(0.75 0.12 235);
+  --success: oklch(0.7 0.13 158);
+  --warning: oklch(0.79 0.12 80);
+  --info: oklch(0.72 0.1 235);
   font-family: var(--font-sans);
   background: var(--background);
   color: var(--foreground);
 }
-.site-grid {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.05) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 100%);
+.site-root ::selection {
+  background: oklch(from var(--primary) l c h / 0.28);
 }
 
 /* Windows-native typography and restrained neutral surfaces preserve the desktop identity. */

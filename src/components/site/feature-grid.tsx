@@ -3,7 +3,6 @@ import {
   Brain,
   Cpu,
   Gamepad2,
-  Gauge,
   ListChecks,
   SlidersHorizontal,
   TriangleAlert,
@@ -15,80 +14,73 @@ import { SectionHeading } from "./section-heading";
 const FEATURES = [
   {
     icon: Activity,
-    title: "Telemetria na żywo",
+    title: "Live telemetry",
     description:
-      "CPU, RAM, dysk, sieć i bateria czytane z systemu. Wynik zdrowia pokazuje, co jest w normie, a co wymaga uwagi.",
+      "CPU, memory, disk, network and battery read straight from Windows. The health score is the sum of those readings, not a marketing number.",
   },
   {
     icon: Brain,
     title: "Autopilot",
     description:
-      "Dobiera zmiany do wykrytego sprzętu i poziomu ryzyka. Ty zatwierdzasz — aplikacja nie działa po cichu.",
+      "Picks changes that match your hardware and risk tolerance. It proposes a list; you approve it. Nothing applies on its own.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Biblioteka 184 tweaków",
+    title: "184 tweaks, one catalog",
     description:
-      "Bezpieczne ustawienia, optymalizacje sieci i opcje zaawansowane — każda z opisem i oznaczeniem ryzyka.",
+      "Registry values, services, scheduled tasks and power settings — each with a plain-language description and a risk level.",
   },
   {
     icon: Cpu,
-    title: "Dopasowanie do sprzętu",
+    title: "Hardware matching",
     description:
-      "Tweaki dla NVIDIA i AMD oraz wymagania sprzętowe są ukrywane, gdy nie pasują do Twojego komputera.",
+      "NVIDIA and AMD specific entries stay hidden unless that GPU is actually in the machine. Same for tweaks that need a certain RAM tier.",
   },
   {
     icon: TriangleAlert,
-    title: "Wykrywanie konfliktów",
+    title: "Conflict detection",
     description:
-      "Gdy dwie zmiany dotykają tego samego klucza rejestru, zobaczysz ostrzeżenie, zanim cokolwiek zastosujesz.",
+      "Two selected tweaks writing to the same registry key are flagged before you apply anything, with a one-click way to keep only one.",
   },
   {
     icon: Gamepad2,
-    title: "Profile gier",
+    title: "Game profiles",
     description:
-      "11 gotowych zestawów dla popularnych tytułów — zaznaczają konkretne tweaki zamiast zmieniać wszystko naraz.",
+      "11 presets for popular titles. They tick the relevant boxes in the catalog — they don't run anything extra behind your back.",
   },
   {
     icon: ListChecks,
-    title: "Procesy, usługi, autostart",
+    title: "Startup, services, processes",
     description:
-      "Podgląd tego, co startuje razem z Windows, z diagnostyką: zostaw czy wyłącz — bez zgadywania.",
-  },
-  {
-    icon: Gauge,
-    title: "Przed / po",
-    description:
-      "Zapisz odczyt przed zmianami i porównaj go później na tych samych liczbach. Bez wymyślonych punktów.",
+      "See what boots with Windows and what each entry is, so you can decide what stays instead of guessing at process names.",
   },
   {
     icon: Undo2,
-    title: "Dziennik i cofanie",
+    title: "Before / after readings",
     description:
-      "Każda zmiana trafia do dziennika z kopią poprzedniego stanu. Cofasz ją jednym kliknięciem.",
+      "Capture a snapshot, apply changes, capture again. Same counters both times, so the comparison means something.",
   },
 ];
 
 export function FeatureGrid() {
   return (
-    <section id="funkcje" className="scroll-mt-24 border-b border-border/60 py-20">
+    <section id="features" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
-          eyebrow="Funkcje"
-          title="Wszystko, co potrzebne, żeby posprzątać Windows"
-          description="Od odczytu telemetrii po cofnięcie zmiany — w jednym miejscu, bez ukrytych skryptów i bez ręcznego grzebania w rejestrze."
+          label="01 — What it does"
+          title="The whole toolkit, nothing hidden behind it."
+          description="SoftBit is a Windows utility, not a magic button. Everything it can do is listed in the app, with the same fields the catalog uses internally."
         />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-12 sm:grid-cols-2">
           {FEATURES.map(({ icon: Icon, title, description }) => (
-            <div
-              key={title}
-              className="rounded-xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/40 hover:bg-card"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="h-4.5 w-4.5" />
-              </span>
-              <h3 className="mt-4 text-sm font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+            <div key={title} className="flex gap-4 border-t border-border/70 py-5">
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <div>
+                <h3 className="text-sm font-medium">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </div>
             </div>
           ))}
         </div>

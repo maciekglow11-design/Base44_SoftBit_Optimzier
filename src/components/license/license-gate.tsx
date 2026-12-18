@@ -27,6 +27,7 @@ export function LicenseGate({ onClose }: { onClose?: () => void }) {
 
   const manage = license.hasAccess;
   const listDevices = license.devices;
+  const demoAccount = DEMO_ACCOUNT;
 
   useEffect(() => {
     if (justActivated && manage) onClose?.();
@@ -301,16 +302,16 @@ export function LicenseGate({ onClose }: { onClose?: () => void }) {
               {!submitting && <Check className="h-4 w-4" />}
             </Button>
 
-            {DEMO_ACCOUNT && (
+            {demoAccount && (
               <button
                 type="button"
                 className="w-full text-[11px] text-muted-foreground underline decoration-dotted"
                 onClick={() => {
-                  setEmail(DEMO_ACCOUNT.email);
-                  setPassword(DEMO_ACCOUNT.password);
+                  setEmail(demoAccount.email);
+                  setPassword(demoAccount.password);
                 }}
               >
-                Dev build: fill the demo account ({DEMO_ACCOUNT.email})
+                Dev build: fill the demo account ({demoAccount.email})
               </button>
             )}
 

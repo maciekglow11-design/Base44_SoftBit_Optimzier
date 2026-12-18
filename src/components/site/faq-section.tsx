@@ -8,59 +8,61 @@ import { SectionHeading } from "./section-heading";
 
 const QUESTIONS = [
   {
-    question: "Czy aplikacja jest bezpieczna?",
+    question: "Is the app safe to run?",
     answer:
-      "Każdy tweak ma opis i oznaczenie ryzyka, a przed zmianą powstaje kopia poprzedniego stanu. Zmiany można cofnąć w Safety Center, a dziennik pokazuje dokładnie, co zostało zmienione.",
+      "Every tweak has a description and a risk level, and the previous state is saved before a value changes. Safety Center restores it, and the log shows exactly what was written.",
   },
   {
-    question: "Czy mogę cofnąć zmiany?",
+    question: "Can I undo a change?",
     answer:
-      "Tak. Safety Center przywraca zapisany stan rejestru i ustawień. Pamiętaj, że odinstalowanie programu nie cofa tweaków — zrób to wcześniej w aplikacji.",
+      "Yes — that's the point of the backup. Note that uninstalling the program does not revert tweaks, so restore them in Safety Center first.",
   },
   {
-    question: "Czy potrzebuję uprawnień administratora?",
+    question: "Do I need administrator rights?",
     answer:
-      "Tylko dla zmian systemowych. Wiele ustawień użytkownika nie wymaga podniesienia uprawnień, więc aplikacja prosi o UAC dopiero wtedy, gdy dana zmiana naprawdę tego potrzebuje.",
+      "Only for system-level tweaks. Many user settings don't need elevation, so the UAC prompt appears when a specific change requires it, not on launch.",
   },
   {
-    question: "Czy aplikacja działa bez internetu?",
+    question: "Does it work without internet?",
     answer:
-      "Po aktywacji tak — do 3 dni bez połączenia. Licencja odnawia się przy każdym uruchomieniu z dostępem do sieci.",
+      "After activation, yes — for up to 3 days. The license lease renews each time the app starts with a connection available.",
   },
   {
-    question: "Ile komputerów obejmuje licencja?",
+    question: "How many PCs does a license cover?",
     answer:
-      "Tyle, ile miejsc przypisano do Twojego konta. Zużyte miejsca zwalniasz w panelu konta, więc zmiana komputera nie wymaga kontaktu z supportem.",
+      "As many seats as your account has. You release used seats from the account page yourself, so switching computers doesn't need a support request.",
   },
   {
-    question: "Czy to działa na Windows 10?",
-    answer: "Tak, aplikacja obsługuje Windows 10 i Windows 11 w wersji 64-bit.",
+    question: "Does it work on Windows 10?",
+    answer: "Yes. Windows 10 and Windows 11, 64-bit. Older 32-bit installs are not supported.",
   },
   {
-    question: "Dlaczego Windows ostrzega przy instalacji?",
+    question: "Why does Windows warn during install?",
     answer:
-      "Instalator zamkniętej bety nie ma podpisu wydawcy, więc SmartScreen może pokazać ostrzeżenie. Nie wyłączaj przy tym antywirusa.",
+      "The beta installer isn't code-signed yet, so SmartScreen shows a warning. Keep your antivirus on — you never need to disable it for this app.",
   },
   {
-    question: "Czy aplikacja obiecuje więcej FPS?",
+    question: "Will it raise my FPS?",
     answer:
-      "Nie. SoftBit mierzy odczyty systemowe przed i po zmianach — klatki na sekundę nie są w tej wersji mierzone, więc nie obiecujemy ich wzrostu.",
+      "No promise is made. SoftBit measures system counters before and after a change; frame rate isn't measured in this build, so it isn't claimed.",
   },
 ];
 
 export function FaqSection() {
   return (
-    <section id="faq" className="scroll-mt-24 border-b border-border/60 py-20">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="faq" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <SectionHeading
-          eyebrow="FAQ"
-          title="Pytania, które warto zadać przed instalacją"
-          description="Krótkie odpowiedzi bez marketingowego lakieru. Reszta jest w aplikacji i w dokumentacji."
+          label="06 — FAQ"
+          title="Questions worth asking before you install."
+          description="Short answers, no marketing polish. The rest is in the app and the readme."
         />
         <Accordion type="single" collapsible className="w-full">
           {QUESTIONS.map((item) => (
             <AccordionItem key={item.question} value={item.question}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
+              <AccordionTrigger className="text-[15px] font-normal hover:no-underline">
+                {item.question}
+              </AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
                 {item.answer}
               </AccordionContent>

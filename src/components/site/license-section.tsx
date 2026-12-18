@@ -1,60 +1,69 @@
 import { Link } from "@tanstack/react-router";
-import { Download, Lock, Monitor, Wifi } from "lucide-react";
+import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "./section-heading";
 
 const LICENSE_POINTS = [
   {
-    icon: Lock,
-    title: "Logowanie w aplikacji",
+    number: "01",
+    title: "Sign in, not a serial",
     description:
-      "Użyj adresu e-mail i hasła ze sklepu SoftBit. Serwer sprawdza zakup i wydaje licencję na ten komputer.",
+      "Use the email and password from your SoftBit store account. The server checks the purchase and issues a lease for this machine.",
   },
   {
-    icon: Monitor,
-    title: "Limit urządzeń",
+    number: "02",
+    title: "Seats, not copies",
     description:
-      "Licencja obejmuje określoną liczbę komputerów. Zużyte miejsca zwalniasz w panelu konta.",
+      "Your account covers a set number of PCs. Free a seat from the account page when you move to a new machine — no support ticket.",
   },
   {
-    icon: Wifi,
-    title: "14 dni i 3 dni offline",
+    number: "03",
+    title: "Works offline",
     description:
-      "Licencja odnawia się przy każdym uruchomieniu. Bez internetu aplikacja pracuje do 3 dni.",
+      "The lease renews on every launch and lasts 14 days. Without a connection the app keeps running for 3 days.",
   },
 ];
 
 export function LicenseSection() {
   return (
-    <section id="licencja" className="scroll-mt-24 border-b border-border/60 py-20">
+    <section id="licensing" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
-          eyebrow="Licencja"
-          title="Licencja na konto, nie na plik"
-          description="Kopiowanie instalatora nie przenosi licencji. Dostęp przypisujemy do konta ze sklepu SoftBit i konkretnych urządzeń."
+          label="05 — Licensing"
+          title="A license tied to your account, not a file."
+          description="Copying the installer doesn't copy the license. Activation issues a lease bound to the machine, so a shared download stops working on the second PC."
         />
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {LICENSE_POINTS.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="rounded-xl border border-border bg-card/60 p-6">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="h-4 w-4" />
-              </span>
-              <h3 className="mt-4 text-sm font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0">
+          {LICENSE_POINTS.map((point, index) => (
+            <div
+              key={point.number}
+              className={
+                index === 0
+                  ? "border-t border-border pt-5 md:pr-8"
+                  : "border-t border-border pt-5 md:border-l md:border-border/70 md:pl-8 md:pr-8 md:last:pr-0"
+              }
+            >
+              <span className="font-mono text-[11px] text-primary">{point.number}</span>
+              <h3 className="mt-2 text-base font-medium">{point.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {point.description}
+              </p>
             </div>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center gap-3">
           <Button asChild>
-            <Link to="/aplikacja">Aktywuj w aplikacji</Link>
+            <Link to="/aplikacja">Activate in the app</Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/pobierz">
-              <Download /> Pobierz instalator
+              <Download /> Download installer
             </Link>
           </Button>
-          <p className="text-xs text-muted-foreground">Zakup i cennik prowadzi sklep SoftBit.</p>
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Pricing and checkout live in the SoftBit store
+          </p>
         </div>
       </div>
     </section>
