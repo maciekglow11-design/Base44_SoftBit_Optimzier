@@ -47,7 +47,8 @@ function DownloadInstaller() {
         <section className="mt-10 border-y border-border py-8">
           <p className="break-all font-mono text-sm">{installerManifest.filename}</p>
           <p className="mt-2 font-mono text-xs text-muted-foreground">
-            132.9 MiB · installer with shortcuts and an uninstaller
+            {(installerManifest.size / 1024 / 1024).toFixed(1)} MiB · installer with shortcuts and
+            an uninstaller
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild className="h-10 px-4">
